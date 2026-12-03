@@ -4,9 +4,17 @@ namespace App\Http\Controllers;
 // use App\Http\Controllers\Controller;
 use App\Models\Book;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class BookController extends Controller
+
+class BookController extends Controller implements HasMiddleware
 {
+    public static function middleware(){
+        return [
+            new Middleware('auth:sanctum', except:['index','show'])
+        ];
+    }
     // GET: All books
     public function index()
     {
@@ -22,7 +30,7 @@ class BookController extends Controller
             'author' => 'required|string|max:100',
         ]);
 
-        $book = Book::create($fields);
+        $book = $request->user()->books()->create($fields);
 
         return response()->json([
             'message' => 'Book created successfully',
